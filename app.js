@@ -123,10 +123,12 @@ function panel(id, open) {
     const on = p === id ? open : false;
     $(p).hidden = !on; $(p + "Btn").setAttribute("aria-expanded", on);
   }
-  if (open && id === "season") renderSeason();
-  if (open && id === "menu") renderSrc();
-  if (open) $(id).scrollIntoView({ block: "start" });
+  document.body.classList.toggle("locked", id === "season" && open);
+  if (open && id === "season") { renderSeason(); $("season").querySelector(".sheet-body").scrollTop = 0; $("season").focus({ preventScroll: true });
+    const cur = $("weeks").querySelector(".wrow.cur"); if (cur) cur.scrollIntoView({ block: "center" }); }
+  if (open && id === "menu") { renderSrc(); $("menu").scrollIntoView({ block: "start" }); }
 }
+function closeSeason() { if ($("season").hidden) return; panel("season", false); $("seasonBtn").focus({ preventScroll: true }); }
 
 // ---------- calendar state ----------
 let D = null, byDate = {}, first = "", last = "", G = {}, g = "", sel = now, LAST = "";
@@ -301,10 +303,11 @@ $("weeks").addEventListener("click", e => {
   const b = e.target.closest(".wrow"); if (!b) return;
   const m = b.dataset.m, days = [0,1,2,3,4,5,6].map(i => add(m, i)).filter(s => byDate[s]);
   sel = days.includes(now) ? now : days[0];
-  panel("season", false); render(); $("hdr").scrollIntoView({ block: "start" });
+  closeSeason(); render(); window.scrollTo(0, 0);
 });
 $("seasonBtn").addEventListener("click", () => panel("season", $("season").hidden));
-$("seasonClose").addEventListener("click", () => { panel("season", false); $("hdr").scrollIntoView({ block: "start" }); });
+$("seasonClose").addEventListener("click", closeSeason);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSeason(); });
 
 // ---------- events: calendar ----------
 function pickGroup(k) { ME.group = k; saveMe(); start(); }
@@ -316,7 +319,7 @@ $("nextW").addEventListener("click", () => { sel = add(sel,7); if (sel > last) s
 $("todayBtn").addEventListener("click", () => { sel = now < first ? first : now > last ? last : now; render(); });
 $("pick").addEventListener("change", e => go(e.target.value));
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $("app").hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $("app").hidden || !$("season").hidden) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") go(add(sel, e.key === "ArrowLeft" ? -1 : 1));
 });
 // swipe left/right on the day to move between days

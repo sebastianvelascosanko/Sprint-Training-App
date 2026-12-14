@@ -139,6 +139,20 @@ textarea{min-height:96px;resize:vertical}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:max(var(--s4),env(safe-area-inset-bottom,0px));background:var(--card2);color:var(--ink);border-radius:var(--r2);padding:var(--s3) var(--s4);display:flex;gap:var(--s3);align-items:center;z-index:9;max-width:calc(100% - var(--s6));box-shadow:0 8px 32px rgba(0,0,0,.5)}
 .toast button{background:transparent;border:0;color:var(--track);font-weight:700;cursor:pointer;min-height:36px}
 
+/* ---------- season sheet: full screen, in front of everything ---------- */
+body.locked{overflow:hidden}
+.sheet:focus{outline:none}
+.sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.sheet-head{flex:none;background:var(--bg);border-bottom:1px solid var(--line);
+  padding:max(var(--s4),env(safe-area-inset-top,0px)) max(var(--s4),env(safe-area-inset-right,0px)) var(--s3) max(var(--s4),env(safe-area-inset-left,0px))}
+.sheet-head .row{margin:0}
+.sheet-head h2{font-size:28px}
+.sheet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:var(--s4) max(var(--s4),env(safe-area-inset-right,0px)) max(var(--s6),env(safe-area-inset-bottom,0px)) max(var(--s4),env(safe-area-inset-left,0px))}
+.sheet-body .note{margin-top:0}
+@media(prefers-reduced-motion:no-preference){.sheet:not([hidden]){animation:sheet-up .28s cubic-bezier(.2,.8,.2,1)}}
+@keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
+
 /* ---------- season ---------- */
 .tline{position:relative;margin:var(--s4) 0 var(--s6)}
 .tline .bar{display:flex;height:var(--s6);border-radius:var(--r1);overflow:hidden;gap:2px}

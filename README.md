@@ -16,7 +16,9 @@ If the sheet can't be shared publicly, upload it as an .xlsx file instead. The w
 ## For athletes
 
 - Open the link from your coach and tap your group. The app remembers it.
-- Tap any day to see the session, time, weights (A/B/C version for that week) and mobility.
+- Tap any day to see the session, time, weights (A/B/C version for that week) and mobility. On a phone you can also swipe left and right between days.
+- **Season** shows the whole season: phases, A/B/C weeks, tests, taper and meets. Tap a week to open it.
+- **Menu** changes your group and the language (English or Dansk).
 - **Edit for me** changes a session just for you. **Add my own training** adds your own sessions, once or every week. Tick **Done** when a day is finished.
 - Your own changes stay on your phone and are kept when the coach updates the plan. **Menu → Copy backup** saves them before you switch phone.
 - **Add to home screen:** on iPhone, open the link in Safari, tap Share, then *Add to Home Screen*. On Android, open the browser menu and tap *Install app* or *Add to Home screen*.
@@ -42,6 +44,7 @@ Files:
 
 - `index.html`, `style.css`, `app.js`: the app
 - `parser.js`: reads the spreadsheet into the plan format
+- `i18n.js`: all app text in English and Danish
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen install
 - `vendor/xlsx.full.min.js`: [SheetJS Community Edition](https://sheetjs.com) 0.18.5 (Apache 2.0), used to read .xlsx files
 

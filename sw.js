@@ -1,6 +1,6 @@
 // Offline support: keeps the app shell cached; the coach's sheet is always fetched fresh.
-const CACHE = "training-overview-v1";
-const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./parser.js", "./manifest.webmanifest",
+const CACHE = "training-overview-v2";
+const SHELL = ["./", "./index.html", "./style.css", "./app.js", "./i18n.js", "./parser.js", "./manifest.webmanifest",
   "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener("activate", e => {

@@ -187,7 +187,7 @@ function weights(d, s) {
   const easy = /easy/i.test(t) ? `<p class="note">${esc(T("easy"))}</p>` : "";
   const noL = d.c === L ? "" : `<p class="note">${esc(T("noLetter", { x: d.c ? T("lVersion", { l: d.c }) : T("letter"), l: L }))}</p>`;
   return `<section><h3>${esc(T("weights", { wd: wdN(dow), l: L }))} <small>${esc(T("nEx", { n: S.ex.length }))}</small></h3>${easy}${noL}
-  ${Object.entries(blocks).map(([n, ex]) => `<div class="blk">${ex.length > 1 ? `<div class="bl">${esc(T("block", { n }))}</div>` : ""}
+  ${Object.entries(blocks).map(([n, ex]) => `<div class="blk">
    ${ex.map(e => `<div class="ex"><span class="id">${esc(e[0])}</span><span class="nm">${esc(e[1])}</span><span class="rp">${esc(setsTxt(e[2]))}</span>
      ${(e[3]||e[4]||e[5]) ? `<span class="dt">${e[3] ? `<span class="ld">${esc(e[3])}</span>` : ""}${e[4] ? `<span>${esc(e[4])}</span>` : ""}${e[5] ? `<span>${esc(e[5])}</span>` : ""}</span>` : ""}</div>`).join("")}</div>`).join("")}
   </section>`;
@@ -244,7 +244,7 @@ function renderDetail() {
   if (!ct && !w && !c) body += `<div class="empty">${esc(sel > LAST ? T("emptyLater", { date: dateLong(LAST) }) : T("rest"))}</div>`;
   const tm = timeOf(d, sel);
   $("detail").innerHTML = `<div class="head"><h2>${esc(cap(dayHead(sel)))}</h2>
-    ${tm ? `<span class="time">${tm}</span>` : ""}<span class="meta">${esc(gName(g))}${sel === now ? " · " + esc(T("todayL")) : ""}</span></div>${body}`;
+    ${tm ? `<span class="time">${tm}</span>` : ""}${sel === now ? `<span class="badge-today">${esc(T("today"))}</span>` : ""}<span class="meta">${esc(gName(g))}</span></div>${body}`;
 }
 function renderFoot() { $("foot").textContent = T("foot", { g: gName(g), date: dateLong(LAST) }); }
 function renderSrc() {

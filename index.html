@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Training overview</title>
 <meta name="description" content="Your training plan day by day. Coaches load a Google Sheet, athletes see it day by day.">
-<meta name="theme-color" content="#c4412b">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,10 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Training">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 
@@ -44,6 +41,7 @@
       <button class="nb" id="menuBtn" aria-expanded="false" aria-controls="menu" data-t="menu"></button>
     </div>
   </div>
+  <div class="lanes" aria-hidden="true"></div>
   <div id="pickBox" hidden>
     <div class="pickq" data-t="pickGroup"></div>
     <div class="groups" role="group" id="groups"></div>
@@ -153,8 +151,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 
-<script src="i18n.js?v=5"></script>
-<script src="parser.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="i18n.js?v=6"></script>
+<script src="parser.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Training overview</title>
+<meta name="description" content="Your training plan day by day. Coaches load a Google Sheet, athletes get their own copy to follow and edit.">
+<meta name="theme-color" content="#c4412b">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Training">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- No plan yet -->
+<div id="welcome" hidden><header class="band"><div class="wrap"><h1>Training overview</h1><div class="sub">Your training plan, day by day</div></div></header>
+<div class="band"><div class="wrap welcome">
+  <p>Open the link your coach posted, or paste it here.</p>
+  <div class="form">
+    <label class="f">Link from your coach<input id="wLink" type="url" inputmode="url" placeholder="https://…" autocomplete="off"></label>
+    <div class="row"><button class="btn" id="wOpen">Open plan</button></div>
+    <div class="msg" id="wMsg" role="status"></div>
+  </div>
+  <p>Are you the coach? <button class="btn ghost sm" id="wCoach">Set up a plan</button></p>
+</div></div></div>
+
+<!-- App -->
+<div id="app" hidden>
+<header class="band"><div class="wrap">
+  <div class="top">
+    <div><h1 id="title">Training</h1><div class="sub" id="sub"></div></div>
+    <div class="topr"><div class="next" id="next" hidden></div><button class="nb" id="menuBtn" aria-expanded="false" aria-controls="menu">Menu</button></div>
+  </div>
+  <div class="groups" role="group" aria-label="Your group" id="groups"></div>
+  <div class="nav">
+    <button class="nb" id="prev" aria-label="Previous week">‹</button>
+    <div class="wk"><h2 id="wkTitle"></h2><span id="wkSub"></span></div>
+    <button class="nb" id="todayBtn">Today</button>
+    <input type="date" class="onred" id="pick" aria-label="Go to date">
+    <button class="nb" id="nextW" aria-label="Next week">›</button>
+  </div>
+  <div class="days" id="days"></div>
+</div></header>
+
+<section id="menu" class="band panel" hidden><div class="wrap">
+  <h2>Menu</h2>
+  <div class="cols">
+    <div>
+      <h3>Plan</h3>
+      <p id="srcInfo"></p>
+      <div class="row">
+        <button class="btn" id="refresh">Check for updates</button>
+        <button class="btn ghost" id="openCoach">Coach: set up / share a plan</button>
+      </div>
+      <div class="msg" id="mMsg" role="status"></div>
+    </div>
+    <div>
+      <h3>Add to your home screen</h3>
+      <p id="installHelp">iPhone: open this page in Safari, tap Share, then <b>Add to Home Screen</b>.<br>Android: open the browser menu and tap <b>Install app</b> or <b>Add to Home screen</b>.</p>
+      <button class="btn" id="installBtn" hidden>Install app</button>
+    </div>
+    <div>
+      <h3>Your own changes</h3>
+      <p>Your edits, own sessions and ticks are saved on this phone only. Back them up before switching phone.</p>
+      <div class="row">
+        <button class="btn ghost" id="exportMe">Copy backup</button>
+        <button class="btn ghost" id="importMe">Restore from backup</button>
+      </div>
+      <div class="form" id="importBox" hidden>
+        <label class="f">Paste your backup<textarea id="importTxt"></textarea></label>
+        <div class="row"><button class="btn" id="importDo">Restore</button><button class="btn ghost" id="importCancel">Cancel</button></div>
+      </div>
+      <div class="msg" id="meMsg" role="status"></div>
+    </div>
+  </div>
+</div></section>
+
+<main class="band"><div class="wrap" id="detail"></div></main>
+
+<section class="band panel"><div class="wrap cols">
+  <div>
+    <h3>How the A, B and C weeks work</h3>
+    <p>Each week carries a letter, and on weights days you do that letter's version of the session. A has the most reps, C the fewest.</p>
+    <p>On the heavy lifts the weight goes up as the reps come down. On speed lifts and jumps the intensity stays the same and you just do less.</p>
+  </div>
+  <div>
+    <h3>Reading the sets</h3>
+    <p><b>5/5/5</b> means 3 sets of 5. <b>6/4/4</b> means a set of 6, then two sets of 4. <b>%</b> is of your 1-rep max on lifts, and effort on jumps.</p>
+    <p>Exercises with the same number (1A and 1B) are done back to back, then you rest.</p>
+  </div>
+</div></section>
+<footer class="band"><div class="wrap foot" id="foot"></div></footer>
+</div>
+
+<!-- Coach -->
+<div id="coach" hidden>
+<section class="band panel"><div class="wrap">
+  <div class="row" style="justify-content:space-between;margin:0 0 10px"><h2>Set up a plan</h2><button class="btn ghost" id="coachClose">Back</button></div>
+  <ol>
+    <li>In Google Sheets, press <b>Share</b> and set General access to <b>Anyone with the link · Viewer</b>.</li>
+    <li>Copy the sheet's link and paste it below, then press <b>Load sheet</b>.</li>
+    <li>Check what was found, set the session times, and copy the athlete link. Post it on Facebook or send it in Messenger.</li>
+  </ol>
+  <p class="note">Athletes who open the link get their own copy. When you change the sheet, their app picks up the changes next time they open it with internet. You can also post the link again.</p>
+  <div class="form">
+    <label class="f">Google Sheets link<input id="cLink" type="url" inputmode="url" placeholder="https://docs.google.com/spreadsheets/d/…" autocomplete="off"></label>
+    <div class="row">
+      <button class="btn" id="cLoad">Load sheet</button>
+      <label class="btn ghost">Or upload .xlsx<input type="file" id="cFile" accept=".xlsx,.xlsm,.xls,.ods"></label>
+    </div>
+    <div class="msg" id="cMsg" role="status"></div>
+  </div>
+  <div id="cStep2" hidden>
+    <div class="sum" id="cSum"></div>
+    <div class="form" style="margin-top:12px">
+      <label class="f">Plan name<input id="cName" type="text" maxlength="60"></label>
+      <div><b>Session times</b> <span class="note">(optional, shown on each day)</span></div>
+      <div class="times" id="cTimes"></div>
+      <div class="row"><button class="btn" id="cMake">Make athlete link</button><button class="btn ghost" id="cTry">Open it here</button></div>
+    </div>
+    <div class="form" id="cOut" hidden style="margin-top:12px">
+      <b>Link for your athletes</b>
+      <div class="link"><input class="inp" id="cUrl" readonly><button class="btn" id="cCopy">Copy</button><button class="btn ghost" id="cShare" hidden>Share…</button></div>
+      <p class="note" id="cNote"></p>
+    </div>
+  </div>
+  <div class="sum">
+    <b>Sheet layout the app reads</b>
+    <ul>
+      <li>One tab per group (for example Langsprint, Kortsprint, Hæk) with columns Week, Date, Program, Individual focus. Rows: “Uge 41” with an A/B/C letter, then Mandag…Søndag with a date.</li>
+      <li>Weights tabs named after the weekday (Mandag, Onsdag, Fredag…) with “Monday A”, “Monday B”, “Monday C” blocks: Exercise, Sets/Reps, Load, Focus, Description, and an optional Mobility column on the right.</li>
+      <li>Optional season tab with rows “Uge nr” and “Trænings Phase”. Notes on days without a session (or on taper days) show as meets.</li>
+    </ul>
+  </div>
+</div></section>
+</div>
+
+<div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
+
+<script src="parser.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

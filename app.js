@@ -225,7 +225,6 @@ function render() {
   $("days").innerHTML = [0,1,2,3,4,5,6].map(i => {
     const s = add(m,i), d = byDate[s], dt = parse(s), tm = d ? timeOf(d,s) : "";
     return `<button class="day${s === now ? " today" : ""}" data-d="${s}" aria-pressed="${s === sel}" ${d ? "" : "disabled"} aria-label="${esc(dayHead(s))}">
-      ${ME.done[s] ? `<span class="chk" aria-hidden="true">✓</span>` : ""}
       <span class="dn">${esc(T("wds")[dt.getDay()])}</span><span class="dd">${dt.getDate()}</span>${tm ? `<span class="tm">${tm}</span>` : ""}
       <span class="tg">${d ? tags(d,s).map(t => `<span class="pip ${t[1]}">${esc(t[0])}</span>`).join("") : ""}</span></button>`;
   }).join("");
@@ -279,8 +278,7 @@ function renderDetail() {
   if (!isNew) body += `<div class="row"><button class="btn" data-act="own-new">${esc(T("addOwn"))}</button></div>`;
   const tm = timeOf(d, sel);
   $("detail").innerHTML = `<div class="head"><h2>${esc(cap(dayHead(sel)))}</h2>
-    ${tm ? `<span class="time">${tm}</span>` : ""}<span class="meta">${esc(gName(g))}${sel === now ? " · " + esc(T("todayL")) : ""}</span>
-    <label class="ck done"><input type="checkbox" id="doneCk" ${ME.done[sel] ? "checked" : ""}> ${esc(T("done"))}</label></div>${body}`;
+    ${tm ? `<span class="time">${tm}</span>` : ""}<span class="meta">${esc(gName(g))}${sel === now ? " · " + esc(T("todayL")) : ""}</span></div>${body}`;
   const f = $("detail").querySelector("form input, form textarea"); if (f && editing) f.focus();
 }
 function renderFoot() { $("foot").textContent = T("foot", { g: gName(g), date: dateLong(LAST) }); }
@@ -363,9 +361,6 @@ $("main").addEventListener("touchend", e => {
   if (dt < 600 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest("input,textarea,.mob,pre")) go(add(sel, dx < 0 ? 1 : -1));
 }, { passive: true });
 
-$("detail").addEventListener("change", e => {
-  if (e.target.id === "doneCk") { if (e.target.checked) ME.done[sel] = true; else delete ME.done[sel]; saveMe(); render(); }
-});
 $("detail").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b) return;
   const act = b.dataset.act, id = b.dataset.id, o = ME.own.find(x => x.id === id);

@@ -19,7 +19,7 @@ If the sheet can't be shared publicly, upload it as an .xlsx file instead. The w
 - Tap any day to see the session, time, weights (A/B/C version for that week) and mobility. On a phone you can also swipe left and right between days.
 - **Season** shows the whole season: phases, A/B/C weeks, tests, taper and meets. Tap a week to open it.
 - **Menu** changes your group and the language (English or Dansk).
-- **Edit for me** changes a session just for you. **Add my own training** adds your own sessions, once or every week. Tick **Done** when a day is finished.
+- **Edit for me** changes a session just for you. **Add my own training** adds your own sessions, once or every week.
 - Your own changes stay on your phone and are kept when the coach updates the plan. **Menu → Copy backup** saves them before you switch phone.
 - **Add to home screen:** on iPhone, open the link in Safari, tap Share, then *Add to Home Screen*. On Android, open the browser menu and tap *Install app* or *Add to Home screen*.
 

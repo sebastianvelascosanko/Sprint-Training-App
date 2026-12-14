@@ -15,7 +15,7 @@ const K = { plan: "to.plan.v1", me: "to.me.v1", lang: "to.lang" };
 const load = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast(T("tNoSave")); } };
 let P = load(K.plan, null);           // {src:{kind,id,name,times}, data, checked, sig, seen:[]}
-let ME = Object.assign({ group: null, edits: {}, own: [], done: {} }, load(K.me, {}));
+let ME = { group: load(K.me, {}).group || null };
 const saveMe = () => save(K.me, ME);
 const savePlan = () => save(K.plan, P);
 
@@ -129,7 +129,7 @@ function panel(id, open) {
 }
 
 // ---------- calendar state ----------
-let D = null, byDate = {}, first = "", last = "", G = {}, g = "", sel = now, LAST = "", editing = null;
+let D = null, byDate = {}, first = "", last = "", G = {}, g = "", sel = now, LAST = "";
 function start() {
   D = P.data;
   byDate = Object.fromEntries(D.days.map(d => [d.d, d]));
@@ -141,23 +141,19 @@ function start() {
   const gb = D.groups.map(([k,n]) => `<button class="chip" data-g="${esc(k)}">${esc(gName(k))}</button>`).join("");
   $("groups").innerHTML = gb; $("groups2").innerHTML = gb;
   $("pick").min = first; $("pick").max = last;
-  editing = null;
   view("app"); render(); renderSrc();
   if (!$("season").hidden) renderSeason();
 }
 const gName = k => T("grp")[k] || G[k] || k;
 const planName = () => P.src.name || D.title || T("planDefault");
 const coachText = d => (d && d.p && d.p[g]) || "";
-const ekey = s => `${g}|${s}`;
-const prog = (d, s) => { const e = ME.edits[ekey(s || (d && d.d))]; return e ? e.text : coachText(d); };
 const note = d => (d && d.n && d.n[g]) || "";
 const comp = d => { const n = note(d), p = coachText(d); return n && (!p || /taper/i.test(p)) ? n : ""; };
 const phase = w => (w != null && D.ph && D.ph[w]) || "";
 const timeOf = (d, s) => { const t = coachText(d).trim(); if (!t || comp(d) || /^fri$|god jul/i.test(t)) return ""; return (P.src.times || {})[parse(s).getDay()] || ""; };
-const ownOn = s => ME.own.filter(o => o.date === s || (o.weekly && s > o.date && parse(s).getDay() === parse(o.date).getDay() && !(o.skip || []).includes(s)));
 
 function tags(d, s) {
-  const t = prog(d, s), out = [];
+  const t = coachText(d), out = [];
   if (comp(d)) out.push(["Meet","c"]);
   if (/taper/i.test(t)) out.push(["Taper",""]);
   else if (/^fri$|god jul/i.test(t.trim())) out.push(["Off",""]);
@@ -169,7 +165,6 @@ function tags(d, s) {
     if (run && !/^(plyo|easy)?$/i.test(run) && !/sprint test/i.test(t)) out.push(["Track",""]);
     if (/weight/i.test(t)) out.push(["Lift",""]);
   }
-  if (ownOn(s).length) out.push(["Own","o"]);
   if (!out.length) out.push([s > LAST ? "—" : "Rest",""]);
   return out.map(([k, c]) => [T("tags")[k] || k, c]);
 }
@@ -185,7 +180,7 @@ function setsTxt(s) {
   return s.replace(/sek/,"sec").replace(/(\d)\s*x\s*/,"$1 × ");
 }
 function weights(d, s) {
-  const t = prog(d, s), dow = parse(s).getDay(), W = D.w[String(dow)];
+  const t = coachText(d), dow = parse(s).getDay(), W = D.w[String(dow)];
   if (!W || !/weight/i.test(t)) return "";
   const L = W[d.c] ? d.c : Object.keys(W)[0], S = W[L];
   const blocks = {}; S.ex.forEach(e => { const b = e[0].replace(/[A-Z]$/,""); (blocks[b] = blocks[b] || []).push(e); });
@@ -198,7 +193,7 @@ function weights(d, s) {
   </section>`;
 }
 function mobility(d, s) {
-  const t = prog(d, s), dow = parse(s).getDay(), W = D.w[String(dow)];
+  const t = coachText(d), dow = parse(s).getDay(), W = D.w[String(dow)];
   if (!W || !/weight|mobility|plyo/i.test(t) || /vægt test/i.test(t)) return "";
   const L = W[d.c] && W[d.c].mob.length ? d.c : Object.keys(W).find(k => W[k].mob.length);
   if (!L) return "";
@@ -231,55 +226,25 @@ function render() {
   renderDetail(); renderFoot();
 }
 
-function ownCard(o, s) {
-  if (editing && editing.kind === "own" && editing.id === o.id) return ownForm(o, s);
-  const owd = wdN(parse(o.date).getDay());
-  return `<div class="own"><div class="ot"><b>${esc(o.title)}</b>${o.time ? `<span>${esc(o.time)}</span>` : ""}${o.weekly ? `<span>${esc(T("every", { wd: owd }))}</span>` : ""}</div>
-    ${o.details ? `<p>${esc(o.details)}</p>` : ""}
-    <div class="row"><button class="btn ghost sm" data-act="own-edit" data-id="${esc(o.id)}">${esc(T("edit"))}</button>
-    ${o.weekly ? `<button class="btn ghost sm" data-act="own-skip" data-id="${esc(o.id)}">${esc(T("rmDay"))}</button><button class="btn ghost sm" data-act="own-del" data-id="${esc(o.id)}">${esc(T("rmAll"))}</button>`
-               : `<button class="btn ghost sm" data-act="own-del" data-id="${esc(o.id)}">${esc(T("rm"))}</button>`}</div></div>`;
-}
-function ownForm(o, s) {
-  o = o || { title: "", time: "", details: "", weekly: false };
-  return `<form class="form" data-form="own" data-id="${esc(o.id || "")}">
-    <label class="f">${esc(T("what"))}<input name="title" required maxlength="80" value="${esc(o.title || "")}" placeholder="${esc(T("whatPh"))}"></label>
-    <div class="grid2"><label class="f">${esc(T("timeOpt"))}<input name="time" type="time" value="${esc(o.time || "")}"></label>
-    <label class="ck"><input name="weekly" type="checkbox" ${o.weekly ? "checked" : ""}> ${esc(T("repeat", { wd: wdN(parse(o.date || s).getDay()) }))}</label></div>
-    <label class="f">${esc(T("details"))}<textarea name="details" maxlength="2000" placeholder="${esc(T("detailsPh"))}">${esc(o.details || "")}</textarea></label>
-    <div class="row"><button class="btn" type="submit">${esc(T("save"))}</button><button class="btn ghost" type="button" data-act="cancel">${esc(T("cancel"))}</button></div></form>`;
-}
 function renderDetail() {
-  const d = byDate[sel], c = comp(d), ct = coachText(d), e = ME.edits[ekey(sel)], t = prog(d, sel);
+  const d = byDate[sel], c = comp(d), ct = coachText(d), t = ct;
   const nt = note(d) && !c ? note(d) : "";
   let run = t.replace(/\s*\+\s*weight\s*$/i,"").replace(/^weight$/i,"").replace(/^mobility and easy weight$/i,"Mobility").trim();
   if (/^god jul$/i.test(run)) run = T("xmas");
   if (/^fri$/i.test(run)) run = T("fri");
   const gl = GL.filter(x => x[0].test(t + " " + nt));
-  const w = weights(d, sel), mb = mobility(d, sel), own = ownOn(sel), isNew = editing && editing.kind === "new";
+  const w = weights(d, sel), mb = mobility(d, sel);
   let body = "";
   if (c) body += `<div class="comp"><b>${esc(c)}</b>${esc(T("comp"))}</div>`;
-  if (editing && editing.kind === "coach") {
-    body += `<form class="form" data-form="coach"><label class="f">${esc(T("yourVer"))}<textarea name="text" maxlength="2000">${esc(t)}</textarea></label>
-      <p class="note">${esc(T("coachVer", { t: ct }))}</p>
-      <div class="row"><button class="btn" type="submit">${esc(T("save"))}</button><button class="btn ghost" type="button" data-act="cancel">${esc(T("cancel"))}</button></div></form>`;
-  } else if (ct) {
-    if (!run && !e) body += `<div class="row" style="margin-top:0"><button class="btn ghost sm" data-act="coach-edit">${esc(T("editToday"))}</button></div>`;
-    else body += `<section><h3>${esc(/warm up|sprint test|fartleg/i.test(t) ? T("track") : T("session"))}${e ? ` <small>${esc(T("editedByYou"))}</small>` : ""}</h3>
-      ${run ? `<div class="run${e ? " mine" : ""}">${esc(run)}</div>` : ""}
-      ${e ? `<p class="note">${esc(T("coachVer", { t: ct }))}</p>` : ""}
+  if (ct && (run || nt)) body += `<section><h3>${esc(/warm up|sprint test|fartleg/i.test(t) ? T("track") : T("session"))}</h3>
+      ${run ? `<div class="run">${esc(run)}</div>` : ""}
       ${nt ? `<p class="note">${esc(T("coachNote", { t: nt }))}</p>` : ""}
-      ${gl.length ? `<ul class="gl">${gl.map(x => `<li><b>${esc(x[1])}</b>: ${esc(T("gl")[x[2]])}</li>`).join("")}</ul>` : ""}
-      <div class="row"><button class="btn ghost sm" data-act="coach-edit">${esc(T("editMe"))}</button>${e ? `<button class="btn ghost sm" data-act="coach-reset">${esc(T("backCoach"))}</button>` : ""}</div></section>`;
-  }
+      ${gl.length ? `<ul class="gl">${gl.map(x => `<li><b>${esc(x[1])}</b>: ${esc(T("gl")[x[2]])}</li>`).join("")}</ul>` : ""}</section>`;
   body += w + mb;
-  if (own.length || isNew) body += `<section><h3>${esc(T("myOwn"))}</h3><div style="display:grid;gap:10px">${own.map(o => ownCard(o, sel)).join("")}${isNew ? ownForm({ date: sel }, sel) : ""}</div></section>`;
-  if (!ct && !w && !c && !own.length && !isNew) body += `<div class="empty">${esc(sel > LAST ? T("emptyLater", { date: dateLong(LAST) }) : T("rest"))}</div>`;
-  if (!isNew) body += `<div class="row"><button class="btn" data-act="own-new">${esc(T("addOwn"))}</button></div>`;
+  if (!ct && !w && !c) body += `<div class="empty">${esc(sel > LAST ? T("emptyLater", { date: dateLong(LAST) }) : T("rest"))}</div>`;
   const tm = timeOf(d, sel);
   $("detail").innerHTML = `<div class="head"><h2>${esc(cap(dayHead(sel)))}</h2>
     ${tm ? `<span class="time">${tm}</span>` : ""}<span class="meta">${esc(gName(g))}${sel === now ? " · " + esc(T("todayL")) : ""}</span></div>${body}`;
-  const f = $("detail").querySelector("form input, form textarea"); if (f && editing) f.focus();
 }
 function renderFoot() { $("foot").textContent = T("foot", { g: gName(g), date: dateLong(LAST) }); }
 function renderSrc() {
@@ -299,7 +264,7 @@ function seasonWeeks() {
     const ds = [0,1,2,3,4,5,6].map(i => add(m, i)).filter(s => byDate[s]), dd = ds.map(s => byDate[s]);
     if (!dd.length) continue;
     const wd = dd.find(d => d.w != null) || dd[0];
-    const progs = ds.map(s => prog(byDate[s], s));
+    const progs = ds.map(s => coachText(byDate[s]));
     out.push({ m, w: wd.w, c: (dd.find(d => d.c) || {}).c || "", ph: phase(wd.w),
       test: progs.some(p => /test/i.test(p)), taper: progs.some(p => /taper/i.test(p)),
       meets: [...new Set(dd.map(comp).filter(Boolean))],
@@ -334,7 +299,7 @@ function renderSeason() {
 $("weeks").addEventListener("click", e => {
   const b = e.target.closest(".wrow"); if (!b) return;
   const m = b.dataset.m, days = [0,1,2,3,4,5,6].map(i => add(m, i)).filter(s => byDate[s]);
-  sel = days.includes(now) ? now : days[0]; editing = null;
+  sel = days.includes(now) ? now : days[0];
   panel("season", false); render(); $("hdr").scrollIntoView({ block: "start" });
 });
 $("seasonBtn").addEventListener("click", () => panel("season", $("season").hidden));
@@ -343,11 +308,11 @@ $("seasonClose").addEventListener("click", () => { panel("season", false); $("hd
 // ---------- events: calendar ----------
 function pickGroup(k) { ME.group = k; saveMe(); start(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) pickGroup(b.dataset.g); });
-$("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b || b.disabled) return; sel = b.dataset.d; editing = null; render(); });
-function go(s) { if (byDate[s]) { sel = s; editing = null; render(); return true; } return false; }
-$("prev").addEventListener("click", () => { sel = add(sel,-7); if (sel < first) sel = first; editing = null; render(); });
-$("nextW").addEventListener("click", () => { sel = add(sel,7); if (sel > last) sel = last; editing = null; render(); });
-$("todayBtn").addEventListener("click", () => { sel = now < first ? first : now > last ? last : now; editing = null; render(); });
+$("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b || b.disabled) return; sel = b.dataset.d; render(); });
+function go(s) { if (byDate[s]) { sel = s; render(); return true; } return false; }
+$("prev").addEventListener("click", () => { sel = add(sel,-7); if (sel < first) sel = first; render(); });
+$("nextW").addEventListener("click", () => { sel = add(sel,7); if (sel > last) sel = last; render(); });
+$("todayBtn").addEventListener("click", () => { sel = now < first ? first : now > last ? last : now; render(); });
 $("pick").addEventListener("change", e => go(e.target.value));
 document.addEventListener("keydown", e => {
   if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $("app").hidden) return;
@@ -357,53 +322,15 @@ document.addEventListener("keydown", e => {
 let sx = 0, sy = 0, st = 0;
 $("main").addEventListener("touchstart", e => { if (e.touches.length !== 1) return; sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now(); }, { passive: true });
 $("main").addEventListener("touchend", e => {
-  if (!st || editing) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; const dt = Date.now() - st; st = 0;
+  if (!st) return; const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy; const dt = Date.now() - st; st = 0;
   if (dt < 600 && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5 && !e.target.closest("input,textarea,.mob,pre")) go(add(sel, dx < 0 ? 1 : -1));
 }, { passive: true });
-
-$("detail").addEventListener("click", e => {
-  const b = e.target.closest("[data-act]"); if (!b) return;
-  const act = b.dataset.act, id = b.dataset.id, o = ME.own.find(x => x.id === id);
-  if (act === "cancel") { editing = null; renderDetail(); }
-  else if (act === "coach-edit") { editing = { kind: "coach" }; renderDetail(); }
-  else if (act === "coach-reset") { const k = ekey(sel), old = ME.edits[k]; delete ME.edits[k]; saveMe(); render(); toast(T("tBack"), T("undo"), () => { ME.edits[k] = old; saveMe(); render(); }); }
-  else if (act === "own-new") { editing = { kind: "new" }; renderDetail(); }
-  else if (act === "own-edit" && o) { editing = { kind: "own", id }; renderDetail(); }
-  else if (act === "own-del" && o) { const i = ME.own.indexOf(o); ME.own.splice(i,1); saveMe(); render(); toast(T("tRemoved", { t: o.title }), T("undo"), () => { ME.own.splice(i,0,o); saveMe(); render(); }); }
-  else if (act === "own-skip" && o) { const day = sel; o.skip = (o.skip || []).concat(day); saveMe(); render(); toast(T("tRemovedDay"), T("undo"), () => { o.skip = o.skip.filter(x => x !== day); saveMe(); render(); }); }
-});
-$("detail").addEventListener("submit", e => {
-  e.preventDefault(); const f = e.target, fd = new FormData(f);
-  if (f.dataset.form === "coach") {
-    const text = String(fd.get("text") || "").trim(), k = ekey(sel);
-    if (!text || text === coachText(byDate[sel])) delete ME.edits[k]; else ME.edits[k] = { text };
-  } else if (f.dataset.form === "own") {
-    const title = String(fd.get("title") || "").trim(); if (!title) return;
-    const vals = { title, time: String(fd.get("time") || ""), details: String(fd.get("details") || "").trim(), weekly: !!fd.get("weekly") };
-    const o = ME.own.find(x => x.id === f.dataset.id);
-    if (o) Object.assign(o, vals); else ME.own.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2,6), date: sel, skip: [] }, vals));
-  }
-  editing = null; saveMe(); render();
-});
 
 // ---------- menu ----------
 $("menuBtn").addEventListener("click", () => panel("menu", $("menu").hidden));
 $("menuClose").addEventListener("click", () => { panel("menu", false); $("hdr").scrollIntoView({ block: "start" }); });
 $("refresh").addEventListener("click", () => refresh(false));
 $("openCoach").addEventListener("click", openCoach);
-$("exportMe").addEventListener("click", async () => {
-  const txt = JSON.stringify({ app: "training-overview", me: ME });
-  try { await navigator.clipboard.writeText(txt); msgEl("meMsg", T("bCopied"), "ok"); }
-  catch (e) { $("importBox").hidden = false; $("importTxt").value = txt; $("importTxt").select(); msgEl("meMsg", T("bManual")); }
-});
-$("importMe").addEventListener("click", () => { $("importBox").hidden = false; $("importTxt").value = ""; $("importTxt").focus(); });
-$("importCancel").addEventListener("click", () => { $("importBox").hidden = true; });
-$("importDo").addEventListener("click", () => {
-  try { const x = JSON.parse($("importTxt").value); const me = x.me || x; if (!me || typeof me !== "object" || !Array.isArray(me.own)) throw 0;
-    const old = ME; ME = Object.assign({ group: null, edits: {}, own: [], done: {} }, me); saveMe(); $("importBox").hidden = true; start();
-    toast(T("tRestored"), T("undo"), () => { ME = old; saveMe(); start(); });
-  } catch (e) { msgEl("meMsg", T("bBad"), "err"); }
-});
 let installEvt = null;
 window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; $("installBtn").hidden = false; });
 $("installBtn").addEventListener("click", async () => { if (!installEvt) return; installEvt.prompt(); await installEvt.userChoice; installEvt = null; $("installBtn").hidden = true; });

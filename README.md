@@ -1,6 +1,6 @@
 # Training overview
 
-A small web app that turns a coach's training plan in Google Sheets into a day-by-day overview for each athlete. It runs in the browser, works offline once opened, and can be added to the phone's home screen like an app.
+A small web app that turns a coach's training plan in Google Sheets into a read-only, day-by-day overview for the athletes. It runs in the browser, works offline once opened, and can be added to the phone's home screen like an app.
 
 ## For the coach
 
@@ -19,8 +19,6 @@ If the sheet can't be shared publicly, upload it as an .xlsx file instead. The w
 - Tap any day to see the session, time, weights (A/B/C version for that week) and mobility. On a phone you can also swipe left and right between days.
 - **Season** shows the whole season: phases, A/B/C weeks, tests, taper and meets. Tap a week to open it.
 - **Menu** changes your group and the language (English or Dansk).
-- **Edit for me** changes a session just for you. **Add my own training** adds your own sessions, once or every week.
-- Your own changes stay on your phone and are kept when the coach updates the plan. **Menu → Copy backup** saves them before you switch phone.
 - **Add to home screen:** on iPhone, open the link in Safari, tap Share, then *Add to Home Screen*. On Android, open the browser menu and tap *Install app* or *Add to Home screen*.
 
 ## Sheet layout the app reads

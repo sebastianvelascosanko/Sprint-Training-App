@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Training">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 
@@ -76,6 +76,19 @@
       <div class="msg" id="mMsg" role="status"></div>
     </div>
     <div>
+      <h3 data-t="helpH"></h3>
+      <details class="dd">
+        <summary data-t="abcH"></summary>
+        <p data-t="abc1"></p>
+        <p data-t="abc2"></p>
+      </details>
+      <details class="dd">
+        <summary data-t="setsH"></summary>
+        <p data-th="sets1_h"></p>
+        <p data-t="sets2"></p>
+      </details>
+    </div>
+    <div>
       <h3 data-t="homeScreen"></h3>
       <p id="installHelp" data-th="homeHelp_h"></p>
       <button class="btn" id="installBtn" hidden data-t="install"></button>
@@ -95,18 +108,6 @@
 
 <main class="band" id="main"><div class="wrap" id="detail"></div></main>
 
-<section class="band panel"><div class="wrap cols">
-  <div>
-    <h3 data-t="abcH"></h3>
-    <p data-t="abc1"></p>
-    <p data-t="abc2"></p>
-  </div>
-  <div>
-    <h3 data-t="setsH"></h3>
-    <p data-th="sets1_h"></p>
-    <p data-t="sets2"></p>
-  </div>
-</div></section>
 <footer class="band"><div class="wrap foot" id="foot"></div></footer>
 </div>
 
@@ -155,8 +156,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 
-<script src="i18n.js?v=9"></script>
-<script src="parser.js?v=9"></script>
-<script src="app.js?v=9"></script>
+<script src="i18n.js?v=10"></script>
+<script src="parser.js?v=10"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>

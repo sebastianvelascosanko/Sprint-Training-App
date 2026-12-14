@@ -155,6 +155,16 @@ body.locked{overflow:hidden}
 .sheet-body h3{font-size:18px;margin-bottom:var(--s3)}
 .sheet-body h3.mt{margin-top:var(--s5)}
 .sheet-body .cols p{margin:0 0 var(--s3)}
+/* tap-to-open help */
+.dd{border-top:1px solid var(--line)}
+.dd:last-of-type{border-bottom:1px solid var(--line)}
+.dd summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:var(--s3);padding:var(--s3) 0;font-weight:600}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary::after{content:"";flex:none;width:var(--s2);height:var(--s2);border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:rotate(45deg) translateY(-2px)}
+.dd[open] summary::after{transform:rotate(-135deg) translateY(-2px)}
+.dd summary:focus-visible{outline:3px solid var(--track);outline-offset:2px;border-radius:var(--s1)}
+.dd p:last-child{margin-bottom:var(--s4)}
+@media(prefers-reduced-motion:no-preference){.dd summary::after{transition:transform .2s}}
 @media(max-width:600px){.sheet-body .cols>div{padding:var(--s4)}}
 @media(prefers-reduced-motion:no-preference){.sheet:not([hidden]){animation:sheet-up .28s cubic-bezier(.2,.8,.2,1)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}

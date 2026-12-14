@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Training">
-<link rel="stylesheet" href="style.css?v=8">
+<link rel="stylesheet" href="style.css?v=9">
 </head>
 <body>
 
@@ -56,8 +56,9 @@
   <div class="days" id="days"></div>
 </div></header>
 
-<section id="menu" class="band panel" hidden><div class="wrap">
-  <div class="row ph"><h2 data-t="menu"></h2><button class="btn ghost" id="menuClose" data-t="close"></button></div>
+<section id="menu" class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="menuTitle" hidden>
+  <div class="sheet-head"><div class="wrap row ph"><h2 id="menuTitle" data-t="menu"></h2><button class="nb" id="menuClose" data-t="close"></button></div></div>
+  <div class="sheet-body"><div class="wrap">
   <div class="cols">
     <div>
       <h3 data-t="yourGroup"></h3>
@@ -80,7 +81,8 @@
       <button class="btn" id="installBtn" hidden data-t="install"></button>
     </div>
   </div>
-</div></section>
+</div></div>
+</section>
 
 <section id="season" class="sheet" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="seasonTitle" hidden>
   <div class="sheet-head"><div class="wrap row ph"><h2 id="seasonTitle" data-t="seasonH"></h2><button class="nb" id="seasonClose" data-t="close"></button></div></div>
@@ -153,8 +155,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 
-<script src="i18n.js?v=8"></script>
-<script src="parser.js?v=8"></script>
-<script src="app.js?v=8"></script>
+<script src="i18n.js?v=9"></script>
+<script src="parser.js?v=9"></script>
+<script src="app.js?v=9"></script>
 </body>
 </html>

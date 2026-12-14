@@ -150,6 +150,12 @@ body.locked{overflow:hidden}
 .sheet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
   padding:var(--s4) max(var(--s4),env(safe-area-inset-right,0px)) max(var(--s6),env(safe-area-inset-bottom,0px)) max(var(--s4),env(safe-area-inset-left,0px))}
 .sheet-body .note{margin-top:0}
+.sheet-body .cols>div{background:var(--card);border-radius:var(--r3);padding:var(--s5)}
+.sheet-body .cols{gap:var(--s4)}
+.sheet-body h3{font-size:18px;margin-bottom:var(--s3)}
+.sheet-body h3.mt{margin-top:var(--s5)}
+.sheet-body .cols p{margin:0 0 var(--s3)}
+@media(max-width:600px){.sheet-body .cols>div{padding:var(--s4)}}
 @media(prefers-reduced-motion:no-preference){.sheet:not([hidden]){animation:sheet-up .28s cubic-bezier(.2,.8,.2,1)}}
 @keyframes sheet-up{from{transform:translateY(100%)}to{transform:none}}
 

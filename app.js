@@ -115,20 +115,32 @@ function msgEl(id, t, kind) { const el = $(id); el.textContent = t || ""; el.cla
 
 // ---------- views ----------
 function view(v) {
+  closeSheets();
   $("welcome").hidden = v !== "welcome"; $("app").hidden = v !== "app"; $("coach").hidden = v !== "coach";
   window.scrollTo(0, 0);
 }
+// Season and Menu open as full-screen sheets in front of the app.
+const SHEETS = ["menu", "season"];
+let sheetFrom = null;
 function panel(id, open) {
-  for (const p of ["menu", "season"]) {
+  for (const p of SHEETS) {
     const on = p === id ? open : false;
     $(p).hidden = !on; $(p + "Btn").setAttribute("aria-expanded", on);
   }
-  document.body.classList.toggle("locked", id === "season" && open);
-  if (open && id === "season") { renderSeason(); $("season").querySelector(".sheet-body").scrollTop = 0; $("season").focus({ preventScroll: true });
-    const cur = $("weeks").querySelector(".wrow.cur"); if (cur) cur.scrollIntoView({ block: "center" }); }
-  if (open && id === "menu") { renderSrc(); $("menu").scrollIntoView({ block: "start" }); }
+  document.body.classList.toggle("locked", !!open);
+  if (!open) return;
+  sheetFrom = $(id + "Btn");
+  $(id).querySelector(".sheet-body").scrollTop = 0;
+  $(id).focus({ preventScroll: true });
+  if (id === "season") { renderSeason(); const cur = $("weeks").querySelector(".wrow.cur"); if (cur) cur.scrollIntoView({ block: "center" }); }
+  if (id === "menu") renderSrc();
 }
-function closeSeason() { if ($("season").hidden) return; panel("season", false); $("seasonBtn").focus({ preventScroll: true }); }
+const sheetOpen = () => SHEETS.some(p => !$(p).hidden);
+function closeSheets() {
+  if (!sheetOpen()) return;
+  panel(null, false);
+  if (sheetFrom && !$("app").hidden) sheetFrom.focus({ preventScroll: true });
+}
 
 // ---------- calendar state ----------
 let D = null, byDate = {}, first = "", last = "", G = {}, g = "", sel = now, LAST = "";
@@ -140,8 +152,6 @@ function start() {
   g = G[ME.group] ? ME.group : D.groups[0][0];
   if (sel < first || sel > last || !byDate[sel]) sel = now < first ? first : now > last ? last : (byDate[now] ? now : first);
   LAST = D.days.filter(d => { const p = (d.p && d.p[g]) || ""; return p && !/taper/i.test(p); }).map(d => d.d).pop() || last;
-  const gb = D.groups.map(([k,n]) => `<button class="chip" data-g="${esc(k)}">${esc(gName(k))}</button>`).join("");
-  $("groups").innerHTML = gb; $("groups2").innerHTML = gb;
   $("pick").min = first; $("pick").max = last;
   view("app"); render(); renderSrc();
   if (!$("season").hidden) renderSeason();
@@ -209,6 +219,8 @@ function nextMeet() {
   return T("nextMeet", { m: comp(n), n: days ? T("nDays", { n: days }) : T("isToday") });
 }
 function render() {
+  const gb = D.groups.map(([k]) => `<button class="chip" data-g="${esc(k)}">${esc(gName(k))}</button>`).join("");
+  $("groups").innerHTML = gb; $("groups2").innerHTML = gb;
   document.querySelectorAll("[data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
   $("title").textContent = planName();
   document.title = planName() + " · " + T("appName");
@@ -303,11 +315,11 @@ $("weeks").addEventListener("click", e => {
   const b = e.target.closest(".wrow"); if (!b) return;
   const m = b.dataset.m, days = [0,1,2,3,4,5,6].map(i => add(m, i)).filter(s => byDate[s]);
   sel = days.includes(now) ? now : days[0];
-  closeSeason(); render(); window.scrollTo(0, 0);
+  closeSheets(); render(); window.scrollTo(0, 0);
 });
 $("seasonBtn").addEventListener("click", () => panel("season", $("season").hidden));
-$("seasonClose").addEventListener("click", closeSeason);
-document.addEventListener("keydown", e => { if (e.key === "Escape") closeSeason(); });
+$("seasonClose").addEventListener("click", closeSheets);
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheets(); });
 
 // ---------- events: calendar ----------
 function pickGroup(k) { ME.group = k; saveMe(); start(); }
@@ -319,7 +331,7 @@ $("nextW").addEventListener("click", () => { sel = add(sel,7); if (sel > last) s
 $("todayBtn").addEventListener("click", () => { sel = now < first ? first : now > last ? last : now; render(); });
 $("pick").addEventListener("change", e => go(e.target.value));
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $("app").hidden || !$("season").hidden) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $("app").hidden || sheetOpen()) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") go(add(sel, e.key === "ArrowLeft" ? -1 : 1));
 });
 // swipe left/right on the day to move between days
@@ -332,7 +344,7 @@ $("main").addEventListener("touchend", e => {
 
 // ---------- menu ----------
 $("menuBtn").addEventListener("click", () => panel("menu", $("menu").hidden));
-$("menuClose").addEventListener("click", () => { panel("menu", false); $("hdr").scrollIntoView({ block: "start" }); });
+$("menuClose").addEventListener("click", closeSheets);
 $("refresh").addEventListener("click", () => refresh(false));
 $("openCoach").addEventListener("click", openCoach);
 let installEvt = null;

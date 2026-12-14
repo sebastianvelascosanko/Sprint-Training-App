@@ -257,7 +257,8 @@ function renderSrc() {
 }
 
 // ---------- season overview ----------
-const PHC = ["#1f6f8b", "#c4412b", "#b07d12", "#6b5f5a", "#7a3e9d"];
+// phases build from dark to full track red as the season goes on
+const PHC = ["#6e3428", "#a3432e", "#d9573b", "#e8826b", "#f2ad9c"];
 function seasonWeeks() {
   const out = [];
   for (let m = monday(first); m <= last; m = add(m, 7)) {
@@ -275,7 +276,7 @@ function seasonWeeks() {
 function renderSeason() {
   if (!D) return;
   const W = seasonWeeks(), phs = [...new Set(W.map(x => x.ph).filter(Boolean))];
-  const col = p => p ? PHC[phs.indexOf(p) % PHC.length] : "#8a817c";
+  const col = p => p ? PHC[phs.indexOf(p) % PHC.length] : "#48484a";
   // timeline: runs of the same phase
   const runs = []; for (const x of W) { const r = runs[runs.length-1]; if (r && r.ph === x.ph) r.n++; else runs.push({ ph: x.ph, n: 1 }); }
   const ci = W.findIndex(x => x.cur);

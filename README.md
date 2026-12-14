@@ -45,6 +45,8 @@ Files:
 - `index.html`, `style.css`, `app.js`: the app
 - `parser.js`: reads the spreadsheet into the plan format
 - `i18n.js`: all app text in English and Danish
+
+When you change `style.css` or a `.js` file, raise the `?v=` number on its line in `index.html` (and the cache name in `sw.js`) so phones pick up the change straight away instead of after GitHub's 10-minute cache.
 - `sw.js`, `manifest.webmanifest`, `icons/`: offline support and home-screen install
 - `vendor/xlsx.full.min.js`: [SheetJS Community Edition](https://sheetjs.com) 0.18.5 (Apache 2.0), used to read .xlsx files
 

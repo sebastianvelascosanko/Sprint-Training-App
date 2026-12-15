@@ -11,7 +11,7 @@ const now = iso(new Date());
 const hash = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h*33 ^ s.charCodeAt(i)) >>> 0; return h.toString(36); };
 
 // ---------- storage ----------
-const K = { plan: "to.plan.v1", me: "to.me.v1", lang: "to.lang" };
+const K = { plan: "to.plan.v1", me: "to.me.v1", lang: "to.lang", theme: "to.theme" };
 const load = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { toast(T("tNoSave")); } };
 let P = load(K.plan, null);           // {src:{kind,id,name,times}, data, checked, sig, seen:[]}
@@ -42,6 +42,16 @@ function applyStatic() {
 }
 function setLang(l) { if (!window.I18N[l]) return; lang = l; save(K.lang, l); applyStatic(); if (D && !$("app").hidden) { render(); renderSrc(); if (!$("season").hidden) renderSeason(); } if (!$("coach").hidden) coachTimes(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-lang]"); if (b) setLang(b.dataset.lang); });
+// light / dark look, saved on this phone
+let theme = load(K.theme, "dark");
+function setTheme(t) {
+  theme = t === "light" ? "light" : "dark"; save(K.theme, theme);
+  if (theme === "light") document.documentElement.dataset.theme = "light"; else delete document.documentElement.dataset.theme;
+  document.querySelector('meta[name="theme-color"]').content = theme === "light" ? "#f2f2f7" : "#000000";
+  document.querySelectorAll("[data-theme-set]").forEach(b => b.setAttribute("aria-pressed", b.dataset.themeSet === theme));
+}
+setTheme(theme);
+document.addEventListener("click", e => { const b = e.target.closest("[data-theme-set]"); if (b) setTheme(b.dataset.themeSet); });
 
 // ---------- toast ----------
 let tT = null;
@@ -130,14 +140,14 @@ function panel(id, open) {
   document.body.classList.toggle("locked", !!open);
   if (!open) return;
   sheetFrom = $(id + "Btn");
-  $(id).querySelector(".sheet-body").scrollTop = 0;
+  const sb = $(id).querySelector(".sheet-body"); sb.scrollTop = 0; requestAnimationFrame(() => { sb.scrollTop = 0; });
   $(id).focus({ preventScroll: true });
   if (id === "season") { renderSeason(); const cur = $("weeks").querySelector(".wrow.cur"); if (cur) cur.scrollIntoView({ block: "center" }); }
   if (id === "menu") renderSrc();
 }
 const sheetOpen = () => SHEETS.some(p => !$(p).hidden);
 function closeSheets() {
-  if (!sheetOpen()) return;
+  if (!sheetOpen() || (!$("app").hidden && needSetup())) return;
   panel(null, false);
   if (sheetFrom && !$("app").hidden) sheetFrom.focus({ preventScroll: true });
 }
@@ -153,8 +163,18 @@ function start() {
   if (sel < first || sel > last || !byDate[sel]) sel = now < first ? first : now > last ? last : (byDate[now] ? now : first);
   LAST = D.days.filter(d => { const p = (d.p && d.p[g]) || ""; return p && !/taper/i.test(p); }).map(d => d.d).pop() || last;
   $("pick").min = first; $("pick").max = last;
-  view("app"); render(); renderSrc();
+  if ($("app").hidden) view("app");
+  render(); renderSrc();
   if (!$("season").hidden) renderSeason();
+  if (needSetup() && $("menu").hidden) panel("menu", true);
+}
+// first visit: the Menu opens by itself so the athlete picks a group (and language, look) before seeing the plan
+const needSetup = () => !ME.group && D && D.groups.length > 1;
+function setupUI() {
+  const on = needSetup();
+  $("setupIntro").hidden = !on;
+  $("menuClose").textContent = T(on ? "showPlan" : "close");
+  $("menuClose").disabled = on;
 }
 const gName = k => T("grp")[k] || G[k] || k;
 const planName = () => P.src.name || D.title || T("planDefault");
@@ -198,13 +218,13 @@ function nextMeet() {
 }
 function render() {
   const gb = D.groups.map(([k]) => `<button class="chip" data-g="${esc(k)}">${esc(gName(k))}</button>`).join("");
-  $("groups").innerHTML = gb; $("groups2").innerHTML = gb;
-  document.querySelectorAll("[data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
+  $("groups2").innerHTML = gb;
+  document.querySelectorAll("[data-g]").forEach(b => b.setAttribute("aria-pressed", !needSetup() && b.dataset.g === g));
+  setupUI();
   $("title").textContent = planName();
   document.title = planName() + " · " + T("appName");
   const opts = D.groups.map(([k]) => `<li role="option" id="gopt-${esc(k)}" data-opt="${esc(k)}" aria-selected="${k === g}">${esc(gName(k))}</li>`).join("");
   $("sub").innerHTML = `${D.groups.length > 1 ? `<div class="gdd"><button type="button" class="gbtn" id="grpBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="grpList"><span class="gl2">${esc(T("group"))}</span><span class="gv">${esc(gName(g))}</span></button><ul class="glist" id="grpList" role="listbox" tabindex="-1" aria-label="${esc(T("group"))}" hidden>${opts}</ul></div>` : esc(gName(g))}`;
-  $("pickBox").hidden = !!ME.group || D.groups.length < 2;
   const m = monday(sel), wd = byDate[sel] || byDate[m] || byDate[add(m,6)];
   $("wkTitle").textContent = wd && wd.w != null ? (wd.c ? T("weekL", { w: wd.w, l: wd.c }) : T("week", { w: wd.w })) : "";
   $("wkSub").textContent = `${range(m, add(m,6))}${wd && phase(wd.w) ? " · " + phase(wd.w) : ""}`;
@@ -292,7 +312,7 @@ $("seasonClose").addEventListener("click", closeSheets);
 document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheets(); });
 
 // ---------- events: calendar ----------
-function pickGroup(k) { ME.group = k; saveMe(); start(); }
+function pickGroup(k) { ME.group = k; saveMe(); start(); setupUI(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) pickGroup(b.dataset.g); });
 // group dropdown: a button that opens a short list; arrows, Enter and Escape work too
 function gddOpen(open) {
@@ -319,7 +339,7 @@ $("sub").addEventListener("keydown", e => {
   else if (e.key === "Tab") gddOpen(false);
 });
 $("sub").addEventListener("mousemove", e => { const o = e.target.closest("[data-opt]"); if (o && !o.classList.contains("act")) gddFocus(o); });
-document.addEventListener("click", e => { if ($("grpList") && !$("grpList").hidden && !e.target.closest(".gdd")) gddOpen(false); });
+document.addEventListener("click", e => { if ($("grpList") && !$("grpList").hidden && !(e.target.closest && e.target.closest(".gdd"))) gddOpen(false); });
 $("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b || b.disabled) return; sel = b.dataset.d; render(); });
 function go(s) { if (byDate[s]) { sel = s; render(); return true; } return false; }
 $("prev").addEventListener("click", () => { sel = add(sel,-7); if (sel < first) sel = first; render(); });
@@ -327,7 +347,7 @@ $("nextW").addEventListener("click", () => { sel = add(sel,7); if (sel > last) s
 $("todayBtn").addEventListener("click", () => { sel = now < first ? first : now > last ? last : now; render(); });
 $("pick").addEventListener("change", e => go(e.target.value));
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.closest(".gdd") || $("app").hidden || sheetOpen()) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || (e.target.closest && e.target.closest(".gdd")) || $("app").hidden || sheetOpen()) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") go(add(sel, e.key === "ArrowLeft" ? -1 : 1));
 });
 // swipe left/right on the day to move between days

@@ -210,6 +210,17 @@ details.dd p:last-child{margin-bottom:var(--s4)}
 .pip2.dim{background:transparent;color:var(--mute);font-weight:500;padding-left:0}
 @media(min-width:700px){.wrow{grid-template-columns:90px 28px 220px minmax(0,1fr)}.wrow .wc{grid-column:auto}}
 
+/* ---------- light mode ---------- */
+html[data-theme=light]{color-scheme:light;
+  --bg:#f2f2f7;--card:#fff;--card2:#e5e5ea;--line:#c7c7cc;
+  --ink:#000;--mute:#636366;--soft:#3a3a3c;
+  --track:#c8462a;--trackd:#a83a22;--trackink:#fff;
+  --meet:#ffd23f;--meetink:#1c1c1e;--ok:#248a3d;--err:#c8302a}
+html[data-theme=light] .glist,html[data-theme=light] .toast{box-shadow:0 12px 40px rgba(0,0,0,.15)}
+html[data-theme=light] .dot{background:var(--mute)}
+.setup-txt{margin:0 0 var(--s5);color:var(--soft)}
+#menuClose:disabled{opacity:.4;cursor:default}
+
 /* ---------- phones ---------- */
 @media(max-width:600px){
   h1{font-size:26px;margin-top:var(--s1)}

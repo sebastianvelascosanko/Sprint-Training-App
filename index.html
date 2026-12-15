@@ -6,6 +6,7 @@
 <title>Training overview</title>
 <meta name="description" content="Your training plan day by day. Coaches load a Google Sheet, athletes see it day by day.">
 <meta name="theme-color" content="#000000">
+<script>try{if(JSON.parse(localStorage.getItem("to.theme"))==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -13,7 +14,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Training">
-<link rel="stylesheet" href="style.css?v=21">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 
@@ -42,10 +43,6 @@
     </div>
   </div>
   <div class="sub" id="sub"></div>
-  <div id="pickBox" hidden>
-    <div class="pickq" data-t="pickGroup"></div>
-    <div class="groups" role="group" id="groups"></div>
-  </div>
   <div class="nav">
     <button class="nb" id="prev" data-ta="prevW">‹</button>
     <div class="wk"><h2 id="wkTitle"></h2><span id="wkSub"></span></div>
@@ -61,10 +58,13 @@
   <div class="sheet-body"><div class="wrap">
   <div class="cols">
     <div>
+      <div id="setupIntro" hidden><h3 data-t="setupH"></h3><p class="setup-txt" data-t="setupTxt"></p></div>
       <h3 data-t="yourGroup"></h3>
       <div class="chips" role="group" id="groups2"></div>
       <h3 class="mt" data-t="language"></h3>
       <div class="chips" role="group" aria-label="Language"><button class="chip" data-lang="en">English</button><button class="chip" data-lang="da">Dansk</button></div>
+      <h3 class="mt" data-t="theme"></h3>
+      <div class="chips" role="group" id="themes"><button class="chip" data-theme-set="dark" data-t="dark"></button><button class="chip" data-theme-set="light" data-t="light"></button></div>
     </div>
     <div>
       <h3 data-t="plan"></h3>
@@ -141,9 +141,9 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 
-<script src="i18n.js?v=21"></script>
-<script src="parser.js?v=21"></script>
-<script src="labels.js?v=21"></script>
-<script src="app.js?v=21"></script>
+<script src="i18n.js?v=24"></script>
+<script src="parser.js?v=24"></script>
+<script src="labels.js?v=24"></script>
+<script src="app.js?v=24"></script>
 </body>
 </html>

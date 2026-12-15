@@ -225,8 +225,8 @@ function render() {
   $("title").textContent = planName();
   document.title = planName() + " · " + T("appName");
   const nm = nextMeet();
-  const opts = D.groups.map(([k]) => `<option value="${esc(k)}"${k === g ? " selected" : ""}>${esc(gName(k))}</option>`).join("");
-  $("sub").innerHTML = `${D.groups.length > 1 ? `<span class="gsel"><select id="grpSel" aria-label="${esc(T("group"))}">${opts}</select></span>` : esc(gName(g))}${nm ? `<span class="meet">${esc(nm)}</span>` : ""}`;
+  const opts = D.groups.map(([k]) => `<li role="option" id="gopt-${esc(k)}" data-opt="${esc(k)}" aria-selected="${k === g}">${esc(gName(k))}</li>`).join("");
+  $("sub").innerHTML = `${D.groups.length > 1 ? `<div class="gdd"><button type="button" class="gbtn" id="grpBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="grpList"><span class="gl2">${esc(T("group"))}</span><span class="gv">${esc(gName(g))}</span></button><ul class="glist" id="grpList" role="listbox" tabindex="-1" aria-label="${esc(T("group"))}" hidden>${opts}</ul></div>` : esc(gName(g))}${nm ? `<span class="meet">${esc(nm)}</span>` : ""}`;
   $("pickBox").hidden = !!ME.group || D.groups.length < 2;
   const m = monday(sel), wd = byDate[sel] || byDate[m] || byDate[add(m,6)];
   $("wkTitle").textContent = wd && wd.w != null ? (wd.c ? T("weekL", { w: wd.w, l: wd.c }) : T("week", { w: wd.w })) : "";
@@ -325,7 +325,32 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheets(
 // ---------- events: calendar ----------
 function pickGroup(k) { ME.group = k; saveMe(); start(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) pickGroup(b.dataset.g); });
-$("sub").addEventListener("change", e => { if (e.target.id === "grpSel") pickGroup(e.target.value); });
+// group dropdown: a button that opens a short list; arrows, Enter and Escape work too
+function gddOpen(open) {
+  const b = $("grpBtn"), l = $("grpList"); if (!b) return;
+  b.setAttribute("aria-expanded", open); l.hidden = !open;
+  if (open) { const cur = l.querySelector('[aria-selected="true"]') || l.firstElementChild; gddFocus(cur); l.focus(); }
+  else l.removeAttribute("aria-activedescendant");
+}
+function gddFocus(o) { const l = $("grpList"); l.querySelectorAll(".act").forEach(x => x.classList.remove("act")); if (o) { o.classList.add("act"); l.setAttribute("aria-activedescendant", o.id); } }
+function gddPick(k) { gddOpen(false); if (k && k !== g) pickGroup(k); $("grpBtn") && $("grpBtn").focus(); }
+$("sub").addEventListener("click", e => {
+  if (e.target.closest("#grpBtn")) { gddOpen($("grpList").hidden); return; }
+  const o = e.target.closest("[data-opt]"); if (o) gddPick(o.dataset.opt);
+});
+$("sub").addEventListener("keydown", e => {
+  const l = $("grpList"); if (!l) return;
+  if (e.target.id === "grpBtn" && (e.key === "ArrowDown" || e.key === "ArrowUp")) { e.preventDefault(); gddOpen(true); return; }
+  if (l.hidden || !l.contains(e.target) && e.target !== l) return;
+  const all = [...l.children], i = all.indexOf(l.querySelector(".act"));
+  if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); gddFocus(all[(i + (e.key === "ArrowDown" ? 1 : -1) + all.length) % all.length]); }
+  else if (e.key === "Home" || e.key === "End") { e.preventDefault(); gddFocus(all[e.key === "Home" ? 0 : all.length - 1]); }
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); gddPick(all[i] && all[i].dataset.opt); }
+  else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); gddOpen(false); $("grpBtn").focus(); }
+  else if (e.key === "Tab") gddOpen(false);
+});
+$("sub").addEventListener("mousemove", e => { const o = e.target.closest("[data-opt]"); if (o && !o.classList.contains("act")) gddFocus(o); });
+document.addEventListener("click", e => { if ($("grpList") && !$("grpList").hidden && !e.target.closest(".gdd")) gddOpen(false); });
 $("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b || b.disabled) return; sel = b.dataset.d; render(); });
 function go(s) { if (byDate[s]) { sel = s; render(); return true; } return false; }
 $("prev").addEventListener("click", () => { sel = add(sel,-7); if (sel < first) sel = first; render(); });
@@ -333,7 +358,7 @@ $("nextW").addEventListener("click", () => { sel = add(sel,7); if (sel > last) s
 $("todayBtn").addEventListener("click", () => { sel = now < first ? first : now > last ? last : now; render(); });
 $("pick").addEventListener("change", e => go(e.target.value));
 document.addEventListener("keydown", e => {
-  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || $("app").hidden || sheetOpen()) return;
+  if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.target.closest(".gdd") || $("app").hidden || sheetOpen()) return;
   if (e.key === "ArrowLeft" || e.key === "ArrowRight") go(add(sel, e.key === "ArrowLeft" ? -1 : 1));
 });
 // swipe left/right on the day to move between days

@@ -35,10 +35,6 @@ h1{font-size:34px;font-weight:800}
 .nb:hover{background:var(--line)}
 .nb:disabled{opacity:.35;cursor:default}
 .nb[aria-pressed=true]{background:var(--track);color:var(--trackink)}
-/* running-track strip: a quiet sign-off at the bottom of the page */
-.lanes{height:var(--s2);margin-bottom:var(--s4);border-radius:var(--s1);background:var(--track);
-  background-image:linear-gradient(var(--lane),var(--lane)),linear-gradient(var(--lane),var(--lane));
-  background-size:100% 1px;background-repeat:no-repeat;background-position:0 2px,0 5px}
 
 .pickq{margin-top:var(--s4);font-weight:600}
 .groups{display:flex;flex-wrap:wrap;gap:var(--s2);margin-top:var(--s2)}

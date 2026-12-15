@@ -25,6 +25,10 @@ header.band{padding-bottom:var(--s3)}
 .tl{flex:1 1 auto}
 h1{font-size:34px;font-weight:800}
 .sub{color:var(--mute);margin-top:var(--s1);font-size:15px}
+.gsel{position:relative;display:inline-block}
+.gsel select{appearance:none;-webkit-appearance:none;min-height:44px;padding:0 calc(var(--s4) + 20px) 0 var(--s4);border-radius:999px;border:0;background:var(--card2);color:var(--ink);font:600 17px/1 inherit;font-family:inherit;cursor:pointer}
+.gsel::after{content:"";position:absolute;right:var(--s4);top:50%;width:8px;height:8px;border-right:2px solid var(--mute);border-bottom:2px solid var(--mute);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.gsel select:focus-visible{outline:2px solid var(--track);outline-offset:2px}
 .sub .meet{display:block;color:var(--meet);font-weight:600;margin-top:var(--s1)}
 .topr,.langs{display:flex;gap:var(--s2);flex:none}
 .nb{min-height:44px;min-width:44px;border-radius:999px;border:0;background:var(--card2);color:var(--ink);font-weight:600;cursor:pointer;padding:0 var(--s4);white-space:nowrap}

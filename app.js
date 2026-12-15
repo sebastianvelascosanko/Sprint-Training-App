@@ -225,7 +225,8 @@ function render() {
   $("title").textContent = planName();
   document.title = planName() + " · " + T("appName");
   const nm = nextMeet();
-  $("sub").innerHTML = `${esc(gName(g))}${nm ? `<span class="meet">${esc(nm)}</span>` : ""}`;
+  const opts = D.groups.map(([k]) => `<option value="${esc(k)}"${k === g ? " selected" : ""}>${esc(gName(k))}</option>`).join("");
+  $("sub").innerHTML = `${D.groups.length > 1 ? `<span class="gsel"><select id="grpSel" aria-label="${esc(T("group"))}">${opts}</select></span>` : esc(gName(g))}${nm ? `<span class="meet">${esc(nm)}</span>` : ""}`;
   $("pickBox").hidden = !!ME.group || D.groups.length < 2;
   const m = monday(sel), wd = byDate[sel] || byDate[m] || byDate[add(m,6)];
   $("wkTitle").textContent = wd && wd.w != null ? (wd.c ? T("weekL", { w: wd.w, l: wd.c }) : T("week", { w: wd.w })) : "";
@@ -324,6 +325,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheets(
 // ---------- events: calendar ----------
 function pickGroup(k) { ME.group = k; saveMe(); start(); }
 document.addEventListener("click", e => { const b = e.target.closest("[data-g]"); if (b) pickGroup(b.dataset.g); });
+$("sub").addEventListener("change", e => { if (e.target.id === "grpSel") pickGroup(e.target.value); });
 $("days").addEventListener("click", e => { const b = e.target.closest(".day"); if (!b || b.disabled) return; sel = b.dataset.d; render(); });
 function go(s) { if (byDate[s]) { sel = s; render(); return true; } return false; }
 $("prev").addEventListener("click", () => { sel = add(sel,-7); if (sel < first) sel = first; render(); });

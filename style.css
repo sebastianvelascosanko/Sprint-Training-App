@@ -72,6 +72,8 @@ input[type=date].onred{min-height:44px;border-radius:999px;border:0;padding:0 va
 .day .tg{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:auto}
 .pip{font-size:11px;line-height:1;padding:3px var(--s1);border-radius:6px;background:var(--card2);color:var(--ink);white-space:nowrap;font-weight:600}
 .pip.c{background:var(--meet);color:var(--meetink)}
+.dot{width:var(--s2);height:var(--s2);border-radius:50%;background:var(--soft);display:block;margin-bottom:var(--s1)}
+.dot.c{background:var(--meet)}
 /* selected day: lighter card with a white ring */
 .day[aria-pressed=true]{background:var(--card2);border-color:var(--ink)}
 .day[aria-pressed=true] .pip{background:var(--line)}
@@ -226,3 +228,5 @@ details.dd p:last-child{margin-bottom:var(--s4)}
   .tline .bar span{font-size:0;padding:0}
 }
 @media(prefers-reduced-motion:no-preference){.day,.nb,.chip,.wrow{transition:background-color .15s,border-color .15s}}
+.run:first-child{margin-top:0}
+main section>.note:first-child{margin-top:0}

@@ -162,54 +162,25 @@ const coachText = d => (d && d.p && d.p[g]) || "";
 const note = d => (d && d.n && d.n[g]) || "";
 const comp = d => { const n = note(d), p = coachText(d); return n && (!p || /taper/i.test(p)) ? n : ""; };
 const phase = w => (w != null && D.ph && D.ph[w]) || "";
-const timeOf = (d, s) => { const t = coachText(d).trim(); if (!t || comp(d) || /^fri$|god jul/i.test(t)) return ""; return (P.src.times || {})[parse(s).getDay()] || ""; };
 
-function tags(d, s) {
-  const t = coachText(d), out = [];
-  if (comp(d)) out.push(["Meet","c"]);
-  if (/taper/i.test(t)) out.push(["Taper",""]);
-  else if (/^fri$|god jul/i.test(t.trim())) out.push(["Off",""]);
-  else {
-    if (/test/i.test(t)) out.push(["Test",""]);
-    const run = t.replace(/\+?\s*(easy )?weight\b/ig,"").replace(/vægt test/ig,"").replace(/mobility and/i,"").trim();
-    if (/plyo/i.test(t)) out.push(["Plyo",""]);
-    if (/mobility/i.test(t)) out.push(["Mob",""]);
-    if (run && !/^(plyo|easy)?$/i.test(run) && !/sprint test/i.test(t)) out.push(["Track",""]);
-    if (/weight/i.test(t)) out.push(["Lift",""]);
-  }
-  if (!out.length) out.push([s > LAST ? "—" : "Rest",""]);
-  return out.map(([k, c]) => [T("tags")[k] || k, c]);
-}
-
-const GL = [
- [/P\.\s?\d+\s*sek|P\.\d+\b|p\.\s?\d/i,"P.","P"], [/split/i,"Split","split"], [/wicket/i,"Wickets","wicket"],
- [/fly/i,"30m fly (35+30m)","fly"], [/fartleg/i,"Fartleg","fartleg"], [/\bOS\b/,"OS","os"], [/SFS/,"SFS","sfs"],
- [/skip-skip/i,"Skip-skip","skip"], [/rythme/i,"Rythme","rythme"], [/sled/i,"Sled","sled"], [/medball/i,"Medballs","medball"],
- [/vægt test/i,"Vægt test","vtest"], [/(<|\d)\s*65%|\(\d+-?\d*%\)|\(\d+%/,"%","pct"], [/\bfod\b/i,"Fod","fod"], [/^fri$/i,"Fri","fri"]
-];
-function setsTxt(s) {
-  if (/^\d+(\/\d+)+$/.test(s)) { const a = s.split("/"); return a.every(x => x === a[0]) ? `${a.length} × ${a[0]}` : a.join(", "); }
-  return s.replace(/sek/,"sec").replace(/(\d)\s*x\s*/,"$1 × ");
-}
 function weights(d, s) {
   const t = coachText(d), dow = parse(s).getDay(), W = D.w[String(dow)];
   if (!W || !/weight/i.test(t)) return "";
-  const L = W[d.c] ? d.c : Object.keys(W)[0], S = W[L];
+  const L = d.c; if (!W[L]) return ""; const S = W[L];
   const blocks = {}; S.ex.forEach(e => { const b = e[0].replace(/[A-Z]$/,""); (blocks[b] = blocks[b] || []).push(e); });
-  const easy = /easy/i.test(t) ? `<p class="note">${esc(T("easy"))}</p>` : "";
-  const noL = d.c === L ? "" : `<p class="note">${esc(T("noLetter", { x: d.c ? T("lVersion", { l: d.c }) : T("letter"), l: L }))}</p>`;
-  return `<section><h3>${esc(T("weights", { wd: wdN(dow), l: L }))} <small>${esc(T("nEx", { n: S.ex.length }))}</small></h3>${easy}${noL}
+  return `<section><h3>${esc(cap(wdN(dow)))} ${esc(L)}</h3>
   ${Object.entries(blocks).map(([n, ex]) => `<div class="blk">
-   ${ex.map(e => `<div class="ex"><span class="id">${esc(e[0])}</span><span class="nm">${esc(e[1])}</span><span class="rp">${esc(setsTxt(e[2]))}</span>
+   ${ex.map(e => `<div class="ex"><span class="id">${esc(e[0])}</span><span class="nm">${esc(e[1])}</span><span class="rp">${esc(e[2])}</span>
      ${(e[3]||e[4]||e[5]) ? `<span class="dt">${e[3] ? `<span class="ld">${esc(e[3])}</span>` : ""}${e[4] ? `<span>${esc(e[4])}</span>` : ""}${e[5] ? `<span>${esc(e[5])}</span>` : ""}</span>` : ""}</div>`).join("")}</div>`).join("")}
   </section>`;
 }
 function mobility(d, s) {
   const t = coachText(d), dow = parse(s).getDay(), W = D.w[String(dow)];
   if (!W || !/weight|mobility|plyo/i.test(t) || /vægt test/i.test(t)) return "";
+  // the tab has one mobility list (written beside the first block), so use it whichever week letter it is
   const L = W[d.c] && W[d.c].mob.length ? d.c : Object.keys(W).find(k => W[k].mob.length);
   if (!L) return "";
-  return `<section><h3>${esc(T("mobility"))} <small>${esc(T("fromTab", { wd: wdN(dow) }))}</small></h3><div class="mob">${W[L].mob.map(m => `<span>${esc(m[0])}${m[1] ? " · " + esc(T("reps", { n: m[1] })) : ""}</span>`).join("")}</div></section>`;
+  return `<section><h3>Mobility</h3><div class="mob">${W[L].mob.map(m => `<span>${esc(m[0])}${m[1] ? " · " + esc(m[1]) : ""}</span>`).join("")}</div></section>`;
 }
 
 function nextMeet() {
@@ -224,44 +195,35 @@ function render() {
   document.querySelectorAll("[data-g]").forEach(b => b.setAttribute("aria-pressed", b.dataset.g === g));
   $("title").textContent = planName();
   document.title = planName() + " · " + T("appName");
-  const nm = nextMeet();
   const opts = D.groups.map(([k]) => `<li role="option" id="gopt-${esc(k)}" data-opt="${esc(k)}" aria-selected="${k === g}">${esc(gName(k))}</li>`).join("");
-  $("sub").innerHTML = `${D.groups.length > 1 ? `<div class="gdd"><button type="button" class="gbtn" id="grpBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="grpList"><span class="gl2">${esc(T("group"))}</span><span class="gv">${esc(gName(g))}</span></button><ul class="glist" id="grpList" role="listbox" tabindex="-1" aria-label="${esc(T("group"))}" hidden>${opts}</ul></div>` : esc(gName(g))}${nm ? `<span class="meet">${esc(nm)}</span>` : ""}`;
+  $("sub").innerHTML = `${D.groups.length > 1 ? `<div class="gdd"><button type="button" class="gbtn" id="grpBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="grpList"><span class="gl2">${esc(T("group"))}</span><span class="gv">${esc(gName(g))}</span></button><ul class="glist" id="grpList" role="listbox" tabindex="-1" aria-label="${esc(T("group"))}" hidden>${opts}</ul></div>` : esc(gName(g))}`;
   $("pickBox").hidden = !!ME.group || D.groups.length < 2;
   const m = monday(sel), wd = byDate[sel] || byDate[m] || byDate[add(m,6)];
   $("wkTitle").textContent = wd && wd.w != null ? (wd.c ? T("weekL", { w: wd.w, l: wd.c }) : T("week", { w: wd.w })) : "";
   $("wkSub").textContent = `${range(m, add(m,6))}${wd && phase(wd.w) ? " · " + phase(wd.w) : ""}`;
   $("prev").disabled = m <= first; $("nextW").disabled = add(m,7) > last; $("pick").value = sel;
   $("days").innerHTML = [0,1,2,3,4,5,6].map(i => {
-    const s = add(m,i), d = byDate[s], dt = parse(s), tm = d ? timeOf(d,s) : "";
+    const s = add(m,i), d = byDate[s], dt = parse(s), has = d && (coachText(d) || note(d));
     return `<button class="day${s === now ? " today" : ""}" data-d="${s}" aria-pressed="${s === sel}" ${d ? "" : "disabled"} aria-label="${esc(dayHead(s))}">
-      <span class="dn">${esc(T("wds")[dt.getDay()])}</span><span class="dd">${dt.getDate()}</span>${tm ? `<span class="tm">${tm}</span>` : ""}
-      <span class="tg">${d ? tags(d,s).map(t => `<span class="pip ${t[1]}">${esc(t[0])}</span>`).join("") : ""}</span></button>`;
+      <span class="dn">${esc(T("wds")[dt.getDay()])}</span><span class="dd">${dt.getDate()}</span>
+      <span class="tg">${has ? `<i class="dot${comp(d) ? " c" : ""}"></i>` : ""}</span></button>`;
   }).join("");
   renderDetail(); renderFoot();
 }
 
 function renderDetail() {
-  const d = byDate[sel], c = comp(d), ct = coachText(d), t = ct;
-  const nt = note(d) && !c ? note(d) : "";
-  let run = t.replace(/\s*\+\s*weight\s*$/i,"").replace(/^weight$/i,"").replace(/^mobility and easy weight$/i,"Mobility").trim();
-  if (/^god jul$/i.test(run)) run = T("xmas");
-  if (/^fri$/i.test(run)) run = T("fri");
-  const gl = GL.filter(x => x[0].test(t + " " + nt));
+  // only what the coach wrote: the Program cell, the note cell, and the matching weights/mobility block
+  const d = byDate[sel], c = comp(d), ct = coachText(d), nt = note(d) && !c ? note(d) : "";
   const w = weights(d, sel), mb = mobility(d, sel);
   let body = "";
-  if (c) body += `<div class="comp"><b>${esc(c)}</b>${esc(T("comp"))}</div>`;
-  if (ct && (run || nt)) body += `<section><h3>${esc(/warm up|sprint test|fartleg/i.test(t) ? T("track") : T("session"))}</h3>
-      ${run ? `<div class="run">${esc(run)}</div>` : ""}
-      ${nt ? `<p class="note">${esc(T("coachNote", { t: nt }))}</p>` : ""}
-      ${gl.length ? `<ul class="gl">${gl.map(x => `<li><b>${esc(x[1])}</b>: ${esc(T("gl")[x[2]])}</li>`).join("")}</ul>` : ""}</section>`;
+  if (c) body += `<div class="comp"><b>${esc(c)}</b></div>`;
+  if (ct || nt) body += `<section>${ct ? `<div class="run">${esc(ct)}</div>` : ""}${nt ? `<p class="note">${esc(nt)}</p>` : ""}</section>`;
   body += w + mb;
-  if (!ct && !w && !c) body += `<div class="empty">${esc(sel > LAST ? T("emptyLater", { date: dateLong(LAST) }) : T("rest"))}</div>`;
-  const tm = timeOf(d, sel);
+  if (!ct && !nt && !w && !c) body += `<div class="empty">${esc(T("blank"))}</div>`;
   $("detail").innerHTML = `<div class="head"><h2>${esc(cap(dayHead(sel)))}</h2>
-    ${tm ? `<span class="time">${tm}</span>` : ""}${sel === now ? `<span class="badge-today">${esc(T("today"))}</span>` : ""}</div>${body}`;
+    ${sel === now ? `<span class="badge-today">${esc(T("today"))}</span>` : ""}</div>${body}`;
 }
-function renderFoot() { $("foot").textContent = T("foot", { g: gName(g), date: dateLong(LAST) }); }
+function renderFoot() { $("foot").textContent = ""; }
 function renderSrc() {
   if (!P || !D) return;
   const when = P.checked ? new Date(P.checked).toLocaleString(lang === "da" ? "da-DK" : "en-GB", { dateStyle: "medium", timeStyle: "short" }) : "";
@@ -393,6 +355,7 @@ $("wCoach").addEventListener("click", openCoach);
 let cPlan = null, cKind = "", cId = "", cTimesVal = null;
 function coachTimes() {
   const t = cTimesVal || (P && P.src.times) || {};
+  if (!$("cTimes")) return;
   $("cTimes").innerHTML = [1,2,3,4,5,6,0].map(i => `<label>${esc(cap(wdN(i)))}<input type="time" data-dow="${i}" value="${esc(t[i] || "")}"></label>`).join("");
 }
 function readTimes() { const times = {}; document.querySelectorAll("#cTimes input").forEach(i => { if (i.value) times[i.dataset.dow] = i.value; }); return times; }
@@ -400,7 +363,6 @@ function openCoach() {
   view("coach"); coachTimes();
   if (P && P.src.kind === "sheet" && !$("cLink").value) $("cLink").value = `https://docs.google.com/spreadsheets/d/${P.src.id}/edit`;
 }
-$("cTimes").addEventListener("change", () => { cTimesVal = readTimes(); });
 $("coachClose").addEventListener("click", () => { if (P && validPlan(P.data)) start(); else view("welcome"); });
 function showCoachPlan(x, kind, id, name) {
   cPlan = x; cKind = kind; cId = id;
@@ -431,7 +393,6 @@ async function makeLink() {
   const name = $("cName").value.trim(), base = location.origin + location.pathname, q = new URLSearchParams();
   if (cKind === "sheet") q.set("s", cId); else q.set("d", await pack(cPlan));
   if (name) q.set("n", name);
-  const ts = timesStr(readTimes()); if (ts) q.set("t", ts);
   return base + "?" + q.toString();
 }
 $("cMake").addEventListener("click", async () => {

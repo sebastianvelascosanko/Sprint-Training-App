@@ -161,6 +161,13 @@ const planName = () => P.src.name || D.title || T("planDefault");
 const coachText = d => (d && d.p && d.p[g]) || "";
 const note = d => (d && d.n && d.n[g]) || "";
 const comp = d => { const n = note(d), p = coachText(d); return n && (!p || /taper/i.test(p)) ? n : ""; };
+// labels from the keyword rules in labels.js; a meet (from the note column) comes first
+function dayLabels(d) {
+  const out = [], t = coachText(d);
+  if (comp(d)) out.push(["meet", "c"]);
+  for (const r of (window.LABEL_RULES || [])) { if (r.match.test(t)) { out.push([r.label, ""]); if (r.stop) break; } }
+  return out.map(([k, c]) => [(T("labels") || {})[k] || k, c]);
+}
 const phase = w => (w != null && D.ph && D.ph[w]) || "";
 
 function weights(d, s) {
@@ -206,7 +213,7 @@ function render() {
     const s = add(m,i), d = byDate[s], dt = parse(s), has = d && (coachText(d) || note(d));
     return `<button class="day${s === now ? " today" : ""}" data-d="${s}" aria-pressed="${s === sel}" ${d ? "" : "disabled"} aria-label="${esc(dayHead(s))}">
       <span class="dn">${esc(T("wds")[dt.getDay()])}</span><span class="dd">${dt.getDate()}</span>
-      <span class="tg">${has ? `<i class="dot${comp(d) ? " c" : ""}"></i>` : ""}</span></button>`;
+      <span class="tg">${has ? (lb => lb.length ? lb.map(x => `<span class="pip ${x[1]}">${esc(x[0])}</span>`).join("") : `<i class="dot"></i>`)(dayLabels(d)) : ""}</span></button>`;
   }).join("");
   renderDetail(); renderFoot();
 }

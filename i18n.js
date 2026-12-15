@@ -66,7 +66,7 @@ en: {
   layout3: "Optional season tab with rows “Uge nr” and “Trænings Phase”. Notes on days without a session (or on taper days) show as meets.",
   planDefault: "Training plan",
   grp: { long: "Long sprint", short: "Short sprint", hurdles: "Hurdles" },
-  labels: { meet: "Meet", sprint: "Sprint", weight: "Weight", sprintTest: "Sprint test", weightTest: "Weight test", mobility: "Mobility", plyo: "Plyo", off: "Off", taper: "Taper", fartlek: "Fartlek" },
+  labels: { meet: "Meet", sprint: "Sprint", weight: "Weight", sprintTest: "Sprint test", weightTest: "Weight test", mobility: "Mobility", plyo: "Plyo", off: "Off", taper: "Taper", fartlek: "Fartleg" },
   tags: { Meet: "Meet", Taper: "Taper", Off: "Off", Test: "Test", Plyo: "Plyo", Mob: "Mob", Track: "Track", Lift: "Lift", Rest: "Rest" },
   gl: {
     P: "Rest. P.1 is 1 min, P.10 is 10 min, P.30 sek is 30 seconds. With splits, the small P is the rest inside the split and the last P is between sets.",

@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Training">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
@@ -35,13 +35,13 @@
 <div id="app" hidden>
 <header class="band" id="hdr"><div class="wrap">
   <div class="top">
-    <div class="tl"><h1 id="title">Training</h1><div class="sub" id="sub"></div></div>
+    <div class="tl"><h1 id="title">Training</h1></div>
     <div class="topr">
       <button class="nb" id="seasonBtn" aria-expanded="false" aria-controls="season" data-t="season"></button>
       <button class="nb" id="menuBtn" aria-expanded="false" aria-controls="menu" data-t="menu"></button>
     </div>
   </div>
-  <div class="lanes" aria-hidden="true"></div>
+  <div class="sub" id="sub"></div>
   <div id="pickBox" hidden>
     <div class="pickq" data-t="pickGroup"></div>
     <div class="groups" role="group" id="groups"></div>
@@ -108,7 +108,7 @@
 
 <main class="band" id="main"><div class="wrap" id="detail"></div></main>
 
-<footer class="band"><div class="wrap foot" id="foot"></div></footer>
+<footer class="band"><div class="wrap"><div class="lanes" aria-hidden="true"></div><div class="foot" id="foot"></div></div></footer>
 </div>
 
 <!-- Coach -->
@@ -156,8 +156,8 @@
 
 <div class="toast" id="toast" role="status" hidden><span id="toastTxt"></span><button id="toastBtn" hidden></button></div>
 
-<script src="i18n.js?v=11"></script>
-<script src="parser.js?v=11"></script>
-<script src="app.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
+<script src="parser.js?v=12"></script>
+<script src="app.js?v=12"></script>
 </body>
 </html>

@@ -259,7 +259,7 @@ function renderDetail() {
   if (!ct && !w && !c) body += `<div class="empty">${esc(sel > LAST ? T("emptyLater", { date: dateLong(LAST) }) : T("rest"))}</div>`;
   const tm = timeOf(d, sel);
   $("detail").innerHTML = `<div class="head"><h2>${esc(cap(dayHead(sel)))}</h2>
-    ${tm ? `<span class="time">${tm}</span>` : ""}${sel === now ? `<span class="badge-today">${esc(T("today"))}</span>` : ""}<span class="meta">${esc(gName(g))}</span></div>${body}`;
+    ${tm ? `<span class="time">${tm}</span>` : ""}${sel === now ? `<span class="badge-today">${esc(T("today"))}</span>` : ""}</div>${body}`;
 }
 function renderFoot() { $("foot").textContent = T("foot", { g: gName(g), date: dateLong(LAST) }); }
 function renderSrc() {

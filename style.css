@@ -19,7 +19,8 @@ a{color:var(--track)}
 button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--track);outline-offset:2px}
 
 /* ---------- header ---------- */
-header{padding-top:max(var(--s4),env(safe-area-inset-top,0px))}
+/* keep the title and buttons clear of the iPhone status bar and its blur */
+header.band{padding-top:max(var(--s6),calc(env(safe-area-inset-top,0px) + var(--s5)))}
 header.band{padding-bottom:var(--s5)}
 .top{display:flex;gap:var(--s3);align-items:flex-start;justify-content:space-between}
 .tl{flex:1 1 auto}
@@ -160,7 +161,7 @@ body.locked{overflow:hidden}
 .sheet:focus{outline:none}
 .sheet{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
 .sheet-head{flex:none;background:var(--bg);border-bottom:1px solid var(--line);
-  padding:max(var(--s4),env(safe-area-inset-top,0px)) max(var(--s4),env(safe-area-inset-right,0px)) var(--s3) max(var(--s4),env(safe-area-inset-left,0px))}
+  padding:max(var(--s6),calc(env(safe-area-inset-top,0px) + var(--s5))) max(var(--s4),env(safe-area-inset-right,0px)) var(--s3) max(var(--s4),env(safe-area-inset-left,0px))}
 .sheet-head .row{margin:0}
 .sheet-head h2{font-size:28px}
 .sheet-body{flex:1 1 auto;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
